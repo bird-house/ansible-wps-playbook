@@ -24,7 +24,6 @@
     label: "{{ item.key }}"
   vars:
     roocs_paths_to_validate:
-      cmip5: "{{ roocs_cmip5_path }}"
       cmip6: "{{ roocs_cmip6_path }}"
       cordex: "{{ roocs_cordex_path }}"
       c3s_cmip5: "{{ roocs_c3s_cmip5_path }}"
