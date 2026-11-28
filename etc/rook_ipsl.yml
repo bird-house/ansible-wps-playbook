@@ -44,7 +44,6 @@ wps_acl_allow:
 # Changed since v0.7.0: /etc/roocs.ini uses one managed template. IPSL has no
 # profile yet, so override every final project path directly.
 roocs_enabled: true
-roocs_cmip5_path: /REPLACE_WITH_IPSL_DATA_PATH/cmip5
 roocs_cmip6_path: /REPLACE_WITH_IPSL_DATA_PATH/cmip6
 roocs_cordex_path: /REPLACE_WITH_IPSL_DATA_PATH/cordex
 roocs_c3s_cmip5_path: /REPLACE_WITH_IPSL_DATA_PATH/c3s-cmip5

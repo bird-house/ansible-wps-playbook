@@ -135,9 +135,11 @@
           - roocs_file_size_limit == '2GB'
           - roocs_batch_memory_limit == '17066MB'
           - roocs_profile is none
-          - roocs_project_path_defaults.cmip5 == '/data/cmip5'
+          - "'cmip5' not in roocs_project_path_defaults"
+          - roocs_project_path_defaults.c3s_cmip5 == '/data/c3s-cmip5'
           - roocs_project_path_defaults.cmip6 == '/data/CMIP6'
-          - roocs_cmip5_path == '/data/cmip5'
+          - roocs_c3s_cmip5_path == '/data/c3s-cmip5'
+          - "'cmip5' not in roocs_project_path_profiles.dkrz"
           - roocs_cmip6_path == '/data/CMIP6'
           - "'dkrz' in roocs_project_path_profiles"
           - not slurm_configure_munge
@@ -787,8 +789,13 @@
           - "'min_batch_years' not in test_roocs_config"
           - "'max_batch_years' not in test_roocs_config"
           - "'base_dir = /test/dkrz/CMIP6' in test_roocs_config"
+          - "'[project:cmip5]' not in test_roocs_config"
+          - "'[project:c3s-cmip5]' in test_roocs_config"
           - >-
-            'base_dir = /mnt/lustre/work/kd0956/CMIP5/data/cmip5'
+            'base_dir = /mnt/lustre/work/ik1017/C3SCMIP5/data/c3s-cmip5'
+            in test_roocs_config
+          - >-
+            'data_node_root = https://data.mips.climate.copernicus.eu/thredds/fileServer/esg_c3s-cmip5/'
             in test_roocs_config
           - "'[project:cordex]' in test_roocs_config"
           - "'use_inventory = False' in test_roocs_config"
