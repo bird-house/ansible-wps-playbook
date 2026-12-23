@@ -4,11 +4,11 @@ cron_mailto: ehbrecht@dkrz.de
 cron_enabled: yes
 # conda
 conda_env_use_spec: true
-conda_env_spec_file: spec-list.txt
 # slurm
 slurm_enabled: yes
 slurm_package_provider: openhpc
 slurm_openhpc_direct_devel: true  # Download the matching signed RPM from OpenHPC.
+slurm_cpus: 1
 # Configuration for Shearwater WPS
 wps_services:
   - name: shearwater
