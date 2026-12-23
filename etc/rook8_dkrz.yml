@@ -20,6 +20,7 @@ db_max_connections: 500
 job_timeout_minutes: 240
 # slurm
 slurm_enabled: true
+slurm_package_provider: openhpc
 slurm_cpus: 8
 # Rook workers commonly need 15-18 GiB. With roughly 64 GiB installed and the
 # default 20% system reserve, this admits two ordinary workers at a time while
