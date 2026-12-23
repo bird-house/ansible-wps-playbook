@@ -16,6 +16,7 @@ cron_enabled: yes
 conda_env_use_spec: true
 # slurm
 slurm_enabled: true
+slurm_package_provider: openhpc
 # access control
 wps_enable_acl: false
 wps_acl_allow:
