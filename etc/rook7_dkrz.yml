@@ -21,6 +21,8 @@ wps_enable_acl: false
 wps_acl_allow:
    - 136.172.0.0/16  # dkrz
    - 136.156.0.0/16  # cds
+# job control
+job_timeout_minutes: 240
 # roocs
 roocs_enabled: true
 roocs_profile: dkrz
@@ -30,8 +32,8 @@ collectd_disk_mount: /mnt/rook_disk7
 wps_services:
   - name: rook
     repo: https://github.com/roocs/rook.git
-    version: v1.4.0
-    # version: main
+    # version: v1.4.1
+    version: main
     hostname: "{{ wps_external_hostname }}"
     fs_hostname: "{{ wps_internal_hostname }}"
     port: 80
