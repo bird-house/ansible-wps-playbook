@@ -9,7 +9,10 @@
     - slurm
 
 - name: Install slurm-drmaa in each WPS environment
-  ansible.builtin.include_tasks: slurm_drmaa.yml
+  ansible.builtin.include_tasks:
+    file: slurm_drmaa.yml
+    apply:
+      tags: slurm
   loop: "{{ wps_services }}"
   loop_control:
     loop_var: wps_service

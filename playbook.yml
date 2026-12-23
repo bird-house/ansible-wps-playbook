@@ -12,6 +12,13 @@
         - null.yml
       tags:
         - always
+    - name: Check existing WPS environments before a Slurm-only update
+      ansible.builtin.import_tasks: roles/pywps/tasks/check_environments.yml
+      when:
+        - "'slurm' in ansible_run_tags"
+        - slurm_enabled
+      tags: slurm
+
   roles:
     - common
     - collectd
@@ -28,8 +35,10 @@
       tags: db
     - role: slurm
       when: slurm_enabled
+      tags: slurm
     - role: galaxyproject.slurm
       when: slurm_enabled
+      tags: slurm
     - role: pywps
       wps_webservice_enabled: true  # noqa var-naming[no-role-prefix]
     - role: wps_tools

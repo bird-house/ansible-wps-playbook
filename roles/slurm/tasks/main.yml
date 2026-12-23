@@ -25,6 +25,38 @@
       minimum memory per job. The maximum job allocation must be between the
       default job allocation and allocatable memory.
 
+- name: Check Slurm package provider
+  ansible.builtin.assert:
+    that:
+      - slurm_package_provider in ['epel', 'openhpc']
+      - >-
+        slurm_package_provider != 'openhpc' or
+        (ansible_os_family == 'RedHat' and ansible_distribution_major_version == '9'
+         and ansible_architecture == 'x86_64')
+    fail_msg: Select epel or openhpc (EL9 x86_64 only).
+
+- name: Check installed Slurm packages on EL9
+  when: ansible_os_family == 'RedHat' and ansible_distribution_major_version == '9'
+  block:
+    - name: Read installed RPMs
+      ansible.builtin.package_facts:
+        manager: rpm
+
+    - name: Prevent mixing EPEL and OpenHPC Slurm
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages.keys() | intersect(slurm_conflicting_packages) | length == 0
+        fail_msg: Follow the manual Slurm migration in README.md before switching providers.
+      vars:
+        slurm_epel_packages: [slurm, slurm-libs, slurm-devel, slurm-slurmctld, slurm-slurmd]
+        slurm_conflicting_packages: >-
+          {{ slurm_epel_packages if slurm_package_provider == 'openhpc'
+             else ['slurm-ohpc', 'slurm-devel-ohpc', 'slurm-slurmctld-ohpc', 'slurm-slurmd-ohpc'] }}
+
+- name: Install OpenHPC packages
+  ansible.builtin.include_tasks: openhpc.yml
+  when: slurm_package_provider == 'openhpc'
+
 - name: Include Munge tasks
   include_tasks: munge.yml
 

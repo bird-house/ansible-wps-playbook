@@ -802,3 +802,63 @@
           - >-
             'data_node_root = http://esgf3.dkrz.de/thredds/fileServer/cmip6/'
             in test_roocs_config
+
+- name: Check both Slurm providers with the pinned Galaxy defaults
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/galaxyproject.slurm/defaults/main.yml
+    - ../group_vars/all.yml
+  vars:
+    ansible_os_family: RedHat
+    ansible_distribution: AlmaLinux
+    ansible_distribution_major_version: "9"
+    ansible_memtotal_mb: 64000
+    ansible_processor_vcpus: 4
+    test_slurm_rendered: >-
+      {{ lookup('ansible.builtin.template',
+                playbook_dir + '/../roles/galaxyproject.slurm/templates/slurm.conf.j2') }}
+  tasks:
+    - name: Check the default EPEL configuration
+      ansible.builtin.assert:
+        that:
+          - not slurm_enabled
+          - slurm_package_provider == 'epel'
+          - slurm_drmaa_version == '1.1.4'
+          - "'slurm' in __slurm_packages.client"
+          - "'ControlMachine=localhost' in test_slurm_rendered"
+          - "'CryptoType=crypto/munge' in test_slurm_rendered"
+          - "'SelectType=select/cons_res' in test_slurm_rendered"
+
+    - name: Load the OpenHPC package overrides
+      ansible.builtin.include_vars: ../roles/slurm/vars/openhpc.yml
+
+    - name: Check OpenHPC packages and configuration
+      vars:
+        slurm_package_provider: openhpc
+      ansible.builtin.assert:
+        that:
+          - slurm_drmaa_version == '1.1.6'
+          - slurm_openhpc_direct_devel
+          - slurm_openhpc_devel_rpm == 'slurm-devel-ohpc-25.11.8-360.ohpc.1.2.x86_64.rpm'
+          - __slurm_packages.client == ['munge', 'slurm-ohpc']
+          - __slurm_packages.slurmctld == ['munge', 'slurm-ohpc', 'slurm-slurmctld-ohpc']
+          - __slurm_packages.slurmd == ['munge', 'slurm-ohpc', 'slurm-slurmd-ohpc']
+          - "'SlurmctldHost=localhost' in test_slurm_rendered"
+          - "'SelectType=select/cons_tres' in test_slurm_rendered"
+          - "'ControlMachine=' not in test_slurm_rendered"
+          - "'CryptoType=' not in test_slurm_rendered"
+          - "'AuthType=auth/munge' in test_slurm_rendered"
+          - "'SelectTypeParameters=CR_Core_Memory' in test_slurm_rendered"
+          - "'RealMemory=51200' in test_slurm_rendered"
+          - slurm_openhpc_site_packages | length == 3
+          - "'slurm-ohpc-25.11.8-360.ohpc.1.2' in slurm_openhpc_site_packages"
+          - "'slurm-devel-ohpc-25.11.8-360.ohpc.1.2' not in slurm_openhpc_site_packages"
+
+    - name: Check that the site mirror can supply the development package
+      vars:
+        slurm_openhpc_direct_devel: false
+      ansible.builtin.assert:
+        that:
+          - "'slurm-devel-ohpc-25.11.8-360.ohpc.1.2' in slurm_openhpc_site_packages"

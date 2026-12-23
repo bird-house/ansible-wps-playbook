@@ -8,6 +8,7 @@ service_group: tomcat
 service_gid: 399
 
 slurm_enabled: true
+slurm_package_provider: epel  # Use openhpc on DKRZ EL9 (see README before switching).
 
 # Common site-specific tuning (defaults shown; uncomment to override).
 # job_timeout_minutes: 150

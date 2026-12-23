@@ -117,6 +117,13 @@ wps_service_cpus_resolved: >-
 # slurm/drmaa
 # https://github.com/galaxyproject/ansible-slurm
 slurm_enabled: false
+# Select "openhpc" on DKRZ EL9 hosts after the manual migration in README.md.
+slurm_package_provider: epel
+slurm_openhpc_repositories:
+  - DKRZ_openhpc_v3_el9
+  - DKRZ_openhpc_v3_updates_el9
+# The DKRZ mirror lists the development RPM but returns HTTP 404.
+slurm_openhpc_direct_devel: true
 # Keep host services outside Slurm's allocatable memory. Automatic CPU/job
 # capacity also leaves at least this much allocatable RAM per concurrent job.
 slurm_system_memory_reserve_percent: 20
@@ -136,7 +143,7 @@ slurm_cpus: >-
       1
     ] | max
   }}
-slurm_drmaa_version: 1.1.4
+slurm_drmaa_version: "{{ '1.1.6' if slurm_package_provider == 'openhpc' else '1.1.4' }}"
 slurm_roles: ['controller', 'exec']
 # Jobs receive an equal share by default. Memory-heavy deployments can raise
 # the per-job allocation and let Slurm run fewer jobs concurrently.
@@ -151,7 +158,13 @@ slurm_default_job_memory_mb: >-
     ] | max
   }}
 slurm_max_job_memory_mb: "{{ slurm_real_memory_mb }}"
-slurm_config:
+slurm_config: >-
+  {{ slurm_common_config | combine(slurm_openhpc_config if slurm_package_provider == 'openhpc' else {}) }}
+slurm_openhpc_config:
+  SlurmctldHost: localhost
+  CryptoType: null
+  SelectType: select/cons_tres
+slurm_common_config:
   JobAcctGatherType: "jobacct_gather/cgroup"
   ProctrackType: "proctrack/cgroup"
   SchedulerType: "sched/backfill"

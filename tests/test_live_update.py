@@ -32,6 +32,24 @@ class LiveUpdateTests(unittest.TestCase):
         self.assertIn("--tags live_update", target)
         self.assertIn("--skip-tags conda,slurm", target)
 
+    def test_slurm_target_limits_changes_to_scheduler_and_drmaa(self):
+        target = read("Makefile").split(".PHONY: slurm", 1)[1].split(".PHONY:", 1)[0]
+        self.assertIn("slurm: roles", target)
+        self.assertIn("--limit web --tags slurm --skip-tags wps_tools", target)
+        play = read("playbook.yml")
+        for role in ("slurm", "galaxyproject.slurm"):
+            self.assertIn(
+                f"- role: {role}\n      when: slurm_enabled\n      tags: slurm", play
+            )
+        self.assertLess(play.index("check_environments.yml"), play.index("- role: slurm"))
+        main = read("roles/pywps/tasks/main.yml")
+        self.assertNotIn("slurm", task(main, "Include base installation tasks"))
+        self.assertIn("- slurm", task(main, "Include web service tasks"))
+        web = read("roles/pywps/tasks/webservice.yml")
+        self.assertEqual(web.count("- slurm"), 1)
+        self.assertIn("- slurm", task(web, "Include Slurm tasks"))
+        self.assertIn("apply:\n      tags: slurm", read("roles/pywps/tasks/slurm.yml"))
+
     def test_deprecated_make_target_names_are_removed(self):
         makefile = read("Makefile")
 

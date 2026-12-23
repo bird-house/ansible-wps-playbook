@@ -13,6 +13,7 @@ help:
 	@echo "  play        to run the full Ansible installation."
 	@echo "  quick       to quickly update WPS sources, configuration, and cron jobs."
 	@echo "  live        to safely update tools, cron, and runtime configuration without restarts."
+	@echo "  slurm       to configure Slurm, MUNGE and DRMAA in existing WPS environments."
 	@echo "  lint        to lint YAML, Ansible, and test shell scripts."
 	@echo "  check       to run an Ansible syntax check."
 	@echo "  config-check"
@@ -39,6 +40,10 @@ quick: roles
 live: roles
 	@echo "Safely updating WPS tools, cron jobs, and runtime configuration ..."
 	ansible-playbook -c local --tags live_update --skip-tags conda,slurm -i hosts playbook.yml
+
+.PHONY: slurm
+slurm: roles
+	ansible-playbook -c local -i hosts --limit web --tags slurm --skip-tags wps_tools playbook.yml
 
 .PHONY: play
 play: roles

@@ -29,3 +29,4 @@
   when: wps_webservice_enabled
   tags:
     - update
+    - slurm

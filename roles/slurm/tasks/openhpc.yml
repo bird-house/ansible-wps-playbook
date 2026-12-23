@@ -1,0 +1,63 @@
+---
+- name: Load OpenHPC package names for this host and the Galaxy role
+  ansible.builtin.include_vars: openhpc.yml
+
+- name: Check for old spool data before the first OpenHPC installation
+  when: "'slurm-ohpc' not in ansible_facts.packages"
+  block:
+    - name: Look for existing Slurm state
+      ansible.builtin.find:
+        paths:
+          - "{{ slurm_controller_state_directory }}"
+          - "{{ slurm_config.SlurmdSpoolDir | default('/var/spool/slurm/d') }}"
+        file_type: any
+        hidden: true
+      register: slurm_existing_state
+
+    - name: Require fresh Slurm state
+      ansible.builtin.assert:
+        that: slurm_existing_state.matched == 0
+        fail_msg: Move the old Slurm state and spool directories aside as described in README.md.
+
+- name: Prevent mixing the direct RPM with another OpenHPC build
+  ansible.builtin.assert:
+    that: item.version ~ '-' ~ item.release == slurm_openhpc_build
+    fail_msg: Installed Slurm RPMs differ from the build selected for the direct download.
+  loop: >-
+    {{ (ansible_facts.packages['slurm-ohpc'] | default([]))
+       + (ansible_facts.packages['slurm-devel-ohpc'] | default([])) }}
+  when: slurm_openhpc_direct_devel
+
+- name: Install matching OpenHPC Slurm packages from the site repositories
+  ansible.builtin.dnf:
+    name: "{{ slurm_openhpc_site_packages }}"
+    enablerepo: "{{ slurm_openhpc_repositories }}"
+    state: present
+
+- name: Install missing development headers directly from OpenHPC
+  when:
+    - slurm_openhpc_direct_devel
+    - "'slurm-devel-ohpc' not in ansible_facts.packages"
+    - not ansible_check_mode
+  block:
+    - name: Download the matching OpenHPC development RPM
+      ansible.builtin.get_url:
+        url: https://repos.openhpc.community/OpenHPC/3/update.3.6/EL_9/x86_64/{{ slurm_openhpc_devel_rpm }}
+        dest: /var/cache/{{ slurm_openhpc_devel_rpm }}
+        checksum: "{{ slurm_openhpc_devel_checksum }}"
+        mode: "0644"
+
+    - name: Verify the RPM with the OpenHPC signing key trusted by the host
+      ansible.builtin.command: rpmkeys -Kv /var/cache/{{ slurm_openhpc_devel_rpm }}
+      environment:
+        LC_ALL: C
+      register: slurm_openhpc_signature
+      changed_when: false
+      failed_when: >-
+        slurm_openhpc_signature.rc != 0 or
+        'key ID 40a90cc8: OK' not in slurm_openhpc_signature.stdout
+
+    - name: Install verified OpenHPC development RPM
+      ansible.builtin.dnf:
+        name: /var/cache/{{ slurm_openhpc_devel_rpm }}
+        state: present

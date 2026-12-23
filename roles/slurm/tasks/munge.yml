@@ -1,9 +1,7 @@
 ---
 - name: Install Slurm build and authentication prerequisites
   ansible.builtin.package:
-    name:
-      - munge
-      - slurm-devel
+    name: "{{ ['munge', 'slurm-devel'] if slurm_package_provider == 'epel' else ['munge'] }}"
     state: present
 
 - name: Configure Munge directories

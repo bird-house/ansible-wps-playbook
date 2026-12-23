@@ -56,6 +56,7 @@ cp etc/sample-rook.yml custom.yml
 ```
 
 Edit `custom.yml` and replace the site-specific values shown in the sample.
+For Slurm on DKRZ EL9, [select OpenHPC](#slurm-on-dkrz-el9) before deploying.
 
 Then deploy:
 
@@ -67,9 +68,63 @@ That's it.
 
 `make play` installs the required Ansible dependencies and runs the complete installation. The playbook is idempotent, so the same command can be used later to apply configuration changes or update an existing installation.
 
+## Slurm on DKRZ EL9
+
+For a single-node EL9 x86_64 host, set these values in `custom.yml` as in
+[`etc/shearwater_dkrz.yml`](etc/shearwater_dkrz.yml).
+
+```yaml
+slurm_enabled: true
+slurm_package_provider: openhpc
+```
+
+Omit the provider to keep EPEL and DRMAA 1.1.4. Slurm remains off by default.
+OpenHPC uses Slurm 25.11.8-360.ohpc.1.2 and builds DRMAA 1.1.6 for each WPS
+environment. Confirm the build covers your site's security advisory before rollout.
+
+Ansible enables the two DKRZ OpenHPC repositories only for the installation
+transaction. The DKRZ mirror returned HTTP 404 for the development RPM, so
+Ansible downloads missing headers directly from OpenHPC 3.6 and checks the
+SHA-256 checksum and RPM signature. Set `slurm_openhpc_direct_devel: false`
+to use the site mirror for all packages once it carries the matching RPM.
+The [build and checksum](roles/slurm/vars/openhpc.yml) must be updated together.
+
+### Switching an existing EPEL host
+
+The playbook refuses mixed providers and never removes packages or clears state.
+For the local 22.05 cluster without an accounting database, schedule downtime.
+
+1. Stop WPS submissions and workers, verify `squeue` is empty and save
+   `/etc/slurm`, site overrides and the old package versions for rollback.
+2. Stop `slurmd` and `slurmctld`. Leave MUNGE and its key in place. Move
+   `/var/spool/slurm/ctld` and `/var/spool/slurm/d` aside while stopped.
+   The playbook creates fresh directories. Never load 22.05 state into 25.11.
+3. Review the removal transaction before accepting it.
+
+   ```bash
+   dnf remove --noautoremove slurm slurm-libs slurm-devel slurm-slurmctld slurm-slurmd
+   ```
+
+4. Set the provider above and run `make slurm` with the existing WPS environments. Check `scontrol ping`, `sinfo`
+   and `srun --mem=256M hostname`. Test a PyWPS request as well before reopening
+   submissions. For rollback, restore the original RPMs, configuration, state
+   and matching DRMAA library together while services are stopped.
+
 ## Updating an installation
 
-For normal maintenance, the Makefile provides two faster update paths.
+For an existing deployment, choose the update that matches the work needed.
+
+Update Slurm, MUNGE and DRMAA only, with `slurm_enabled: true` in `custom.yml`.
+
+```bash
+make slurm
+```
+
+This checks that each WPS environment exists before changing Slurm. It can
+restart Slurm daemons and install DRMAA into those environments. It leaves
+WPS sources, Nginx, Supervisor, monitoring and cron jobs alone. Pause submissions
+and stop WPS workers before replacing DRMAA, then restart those workers and
+test a request. For a provider change, follow the [migration steps](#switching-an-existing-epel-host) first.
 
 Update PyWPS sources, configuration and cron jobs without updating the Conda environment:
 

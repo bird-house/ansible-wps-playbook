@@ -1,0 +1,16 @@
+---
+# galaxyproject.slurm 1.0.5 reads this map for all Red Hat package tasks.
+__slurm_redhat_packages:
+  client: [munge, slurm-ohpc]
+  slurmctld: [munge, slurm-ohpc, slurm-slurmctld-ohpc]
+  slurmd: [munge, slurm-ohpc, slurm-slurmd-ohpc]
+
+# Keep the runtime and directly downloaded headers on the same build.
+slurm_openhpc_build: 25.11.8-360.ohpc.1.2
+slurm_openhpc_devel_rpm: slurm-devel-ohpc-{{ slurm_openhpc_build }}.x86_64.rpm
+slurm_openhpc_devel_checksum: sha256:447daa7550d8ad16ab62cd1383a79d707665593d91536063c2e88d1186434633
+slurm_openhpc_site_packages: >-
+  {{ ['slurm-ohpc-' ~ slurm_openhpc_build,
+      'slurm-slurmctld-ohpc-' ~ slurm_openhpc_build,
+      'slurm-slurmd-ohpc-' ~ slurm_openhpc_build]
+     + ([] if slurm_openhpc_direct_devel else ['slurm-devel-ohpc-' ~ slurm_openhpc_build]) }}
