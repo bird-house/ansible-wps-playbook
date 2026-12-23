@@ -4,16 +4,19 @@ cron_mailto: ehbrecht@dkrz.de
 cron_enabled: yes
 # conda
 conda_env_use_spec: true
-conda_env_spec_file: spec-list.txt
+# nginx
+wps_enable_https: true
 # slurm
 slurm_enabled: yes
+slurm_cpus: 1
 # Configuration for Albatross WPS
 wps_services:
   - name: albatross
     repo: https://github.com/climateintelligence/albatross.git
-    version: main
+    # version: main
+    version: v0.2.0
     hostname: albatross.dkrz.de
-    port: 80
+    port: 443
     mode: scheduler
     maxprocesses: -1
     parallelprocesses: -1
