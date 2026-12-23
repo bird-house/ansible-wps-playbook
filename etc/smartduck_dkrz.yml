@@ -4,17 +4,17 @@ cron_mailto: ehbrecht@dkrz.de
 cron_enabled: yes
 # conda
 conda_env_use_spec: true
-conda_env_spec_file: spec-list.txt
 # nginx
 wps_enable_https: true
 # slurm
 slurm_enabled: yes
+slurm_cpus: 1
 # Configuration for Duck/CRAI WPS
 wps_services:
   - name: duck
     repo: https://github.com/climateintelligence/duck.git
-    # version: main
-    version: curiousduck
+    version: main
+    # version: curiousduck
     hostname: smartduck.dkrz.de
     port: 443
     mode: scheduler
