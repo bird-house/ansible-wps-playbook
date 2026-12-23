@@ -8,6 +8,7 @@ conda_env_use_spec: true
 wps_enable_https: true
 # slurm
 slurm_enabled: yes
+slurm_package_provider: openhpc
 slurm_cpus: 1
 # Configuration for Albatross WPS
 wps_services:
